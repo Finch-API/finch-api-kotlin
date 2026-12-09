@@ -5,17 +5,27 @@ package com.tryfinch.api.models
 import com.tryfinch.api.core.Params
 import com.tryfinch.api.core.http.Headers
 import com.tryfinch.api.core.http.QueryParams
+import com.tryfinch.api.core.toImmutable
 import java.util.Objects
 
 /** Get an automated job by `job_id`. */
 class JobAutomatedRetrieveParams
 private constructor(
     private val jobId: String?,
+    private val entityIds: List<String>?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
     fun jobId(): String? = jobId
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): List<String>? = entityIds
 
     /** Additional headers to send with the request. */
     fun _additionalHeaders(): Headers = additionalHeaders
@@ -39,16 +49,37 @@ private constructor(
     class Builder internal constructor() {
 
         private var jobId: String? = null
+        private var entityIds: MutableList<String>? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         internal fun from(jobAutomatedRetrieveParams: JobAutomatedRetrieveParams) = apply {
             jobId = jobAutomatedRetrieveParams.jobId
+            entityIds = jobAutomatedRetrieveParams.entityIds?.toMutableList()
             additionalHeaders = jobAutomatedRetrieveParams.additionalHeaders.toBuilder()
             additionalQueryParams = jobAutomatedRetrieveParams.additionalQueryParams.toBuilder()
         }
 
         fun jobId(jobId: String?) = apply { this.jobId = jobId }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
+        }
 
         fun additionalHeaders(additionalHeaders: Headers) = apply {
             this.additionalHeaders.clear()
@@ -156,6 +187,7 @@ private constructor(
         fun build(): JobAutomatedRetrieveParams =
             JobAutomatedRetrieveParams(
                 jobId,
+                entityIds?.toImmutable(),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
             )
@@ -169,7 +201,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     override fun equals(other: Any?): Boolean {
         if (this === other) {
@@ -178,12 +216,14 @@ private constructor(
 
         return other is JobAutomatedRetrieveParams &&
             jobId == other.jobId &&
+            entityIds == other.entityIds &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(jobId, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(jobId, entityIds, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "JobAutomatedRetrieveParams{jobId=$jobId, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "JobAutomatedRetrieveParams{jobId=$jobId, entityIds=$entityIds, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

@@ -5,6 +5,7 @@ package com.tryfinch.api.models
 import com.tryfinch.api.core.Params
 import com.tryfinch.api.core.http.Headers
 import com.tryfinch.api.core.http.QueryParams
+import com.tryfinch.api.core.toImmutable
 import java.util.Objects
 
 /**
@@ -14,11 +15,20 @@ import java.util.Objects
  */
 class JobAutomatedListParams
 private constructor(
+    private val entityIds: List<String>?,
     private val limit: Long?,
     private val offset: Long?,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): List<String>? = entityIds
 
     /** Number of items to return */
     fun limit(): Long? = limit
@@ -45,16 +55,37 @@ private constructor(
     /** A builder for [JobAutomatedListParams]. */
     class Builder internal constructor() {
 
+        private var entityIds: MutableList<String>? = null
         private var limit: Long? = null
         private var offset: Long? = null
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         internal fun from(jobAutomatedListParams: JobAutomatedListParams) = apply {
+            entityIds = jobAutomatedListParams.entityIds?.toMutableList()
             limit = jobAutomatedListParams.limit
             offset = jobAutomatedListParams.offset
             additionalHeaders = jobAutomatedListParams.additionalHeaders.toBuilder()
             additionalQueryParams = jobAutomatedListParams.additionalQueryParams.toBuilder()
+        }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
         }
 
         /** Number of items to return */
@@ -182,6 +213,7 @@ private constructor(
          */
         fun build(): JobAutomatedListParams =
             JobAutomatedListParams(
+                entityIds?.toImmutable(),
                 limit,
                 offset,
                 additionalHeaders.build(),
@@ -194,6 +226,7 @@ private constructor(
     override fun _queryParams(): QueryParams =
         QueryParams.builder()
             .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
                 limit?.let { put("limit", it.toString()) }
                 offset?.let { put("offset", it.toString()) }
                 putAll(additionalQueryParams)
@@ -206,6 +239,7 @@ private constructor(
         }
 
         return other is JobAutomatedListParams &&
+            entityIds == other.entityIds &&
             limit == other.limit &&
             offset == other.offset &&
             additionalHeaders == other.additionalHeaders &&
@@ -213,8 +247,8 @@ private constructor(
     }
 
     override fun hashCode(): Int =
-        Objects.hash(limit, offset, additionalHeaders, additionalQueryParams)
+        Objects.hash(entityIds, limit, offset, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "JobAutomatedListParams{limit=$limit, offset=$offset, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "JobAutomatedListParams{entityIds=$entityIds, limit=$limit, offset=$offset, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }

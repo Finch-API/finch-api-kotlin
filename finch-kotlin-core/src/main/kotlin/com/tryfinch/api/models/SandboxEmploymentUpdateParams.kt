@@ -35,12 +35,21 @@ import java.util.Objects
 class SandboxEmploymentUpdateParams
 private constructor(
     private val individualId: String?,
+    private val entityIds: List<String>?,
     private val body: EmploymentWithoutId,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
 
     fun individualId(): String? = individualId
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): List<String>? = entityIds
 
     /**
      * The employer defined benefit eligibility class that groups an employee into a set of eligible
@@ -430,18 +439,39 @@ private constructor(
     class Builder internal constructor() {
 
         private var individualId: String? = null
+        private var entityIds: MutableList<String>? = null
         private var body: EmploymentWithoutId.Builder = EmploymentWithoutId.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         internal fun from(sandboxEmploymentUpdateParams: SandboxEmploymentUpdateParams) = apply {
             individualId = sandboxEmploymentUpdateParams.individualId
+            entityIds = sandboxEmploymentUpdateParams.entityIds?.toMutableList()
             body = sandboxEmploymentUpdateParams.body.toBuilder()
             additionalHeaders = sandboxEmploymentUpdateParams.additionalHeaders.toBuilder()
             additionalQueryParams = sandboxEmploymentUpdateParams.additionalQueryParams.toBuilder()
         }
 
         fun individualId(individualId: String?) = apply { this.individualId = individualId }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
+        }
 
         /**
          * Sets the entire request body.
@@ -941,6 +971,7 @@ private constructor(
         fun build(): SandboxEmploymentUpdateParams =
             SandboxEmploymentUpdateParams(
                 individualId,
+                entityIds?.toImmutable(),
                 body.build(),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -957,7 +988,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     class EmploymentWithoutId
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -3705,14 +3742,15 @@ private constructor(
 
         return other is SandboxEmploymentUpdateParams &&
             individualId == other.individualId &&
+            entityIds == other.entityIds &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
     override fun hashCode(): Int =
-        Objects.hash(individualId, body, additionalHeaders, additionalQueryParams)
+        Objects.hash(individualId, entityIds, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "SandboxEmploymentUpdateParams{individualId=$individualId, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SandboxEmploymentUpdateParams{individualId=$individualId, entityIds=$entityIds, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
