@@ -1,5 +1,36 @@
 # Changelog
 
+## [9.9.0](https://github.com/Finch-API/finch-api-kotlin/compare/v9.8.4...v9.9.0) (2026-12-11)
+
+
+### Features
+
+* **benefit-plan-admin:** accept coverage date, individual and plan filters on the list endpoints [DDR-1177] ([c3e829b](https://github.com/Finch-API/finch-api-kotlin/commit/c3e829bc65b38885f80479cfe23b1cea3182a36e))
+* **benefits:** report pending employer approval on Paycom deduction jobs ([2870683](https://github.com/Finch-API/finch-api-kotlin/commit/2870683f0991e63480e0b33f390362dd8821f167))
+* **benefits:** return 422 when no payroll codes are mapped on benefits read [DDR-1016] ([f52e367](https://github.com/Finch-API/finch-api-kotlin/commit/f52e3674bebf28fc64d0a60592bce210a31e7c9a))
+* **manual_task:** expose sla_deadline on GET /jobs/manual/{job_id} [DDR-705] ([4741e85](https://github.com/Finch-API/finch-api-kotlin/commit/4741e85552ccaab87a298d050f41cde98cf4e501))
+
+
+### Bug Fixes
+
+* **connect:** only auto-pick auth methods enabled for the application - DDR-1232 ([a200bdf](https://github.com/Finch-API/finch-api-kotlin/commit/a200bdfafedab469de44df3b574e9f1c5c2019aa))
+* **connect:** treat allow_multi_account_connections as always true ([7660b52](https://github.com/Finch-API/finch-api-kotlin/commit/7660b5231097ce474012b92ffc068a53b2655096))
+
+
+### Chores
+
+* **codeowners:** DEVOPS-390 Transfer SDK ownership to Data Delivery ([#3](https://github.com/Finch-API/finch-api-kotlin/issues/3)) ([6709196](https://github.com/Finch-API/finch-api-kotlin/commit/670919656e42e0f56ac15f2643151dbcfce6aa94))
+* **codeowners:** DEVOPS-390 Transfer SDK ownership to Data Delivery ([#515](https://github.com/Finch-API/finch-api-kotlin/issues/515)) ([6a8c4fc](https://github.com/Finch-API/finch-api-kotlin/commit/6a8c4fc2112b3d83fb969bd32f166ef4a3e0492d))
+* **codeowners:** transfer ownership to data delivery ([6a8c4fc](https://github.com/Finch-API/finch-api-kotlin/commit/6a8c4fc2112b3d83fb969bd32f166ef4a3e0492d))
+* **codeowners:** transfer ownership to data delivery ([6709196](https://github.com/Finch-API/finch-api-kotlin/commit/670919656e42e0f56ac15f2643151dbcfce6aa94))
+
+
+### Documentation
+
+* **ben-admin:** publish dependent coverage start_date, end_date and status [DDR-1297] ([62f8e13](https://github.com/Finch-API/finch-api-kotlin/commit/62f8e136c872334e2a93ecb04053736a42edff88))
+* pending employer approval on the manual job ([95b169d](https://github.com/Finch-API/finch-api-kotlin/commit/95b169df9d6fa8cb93ab71060ba10c006fbcd760))
+* **spec:** document entity_ids on job-status, forward and sandbox endpoints [DDR-1244] ([cc9f4c5](https://github.com/Finch-API/finch-api-kotlin/commit/cc9f4c5c2807da7b3392f209dfbe838b410b662c))
+
 ## [9.8.4](https://github.com/Finch-API/finch-api-kotlin/compare/v9.8.3...v9.8.4) (2026-10-30)
 
 
