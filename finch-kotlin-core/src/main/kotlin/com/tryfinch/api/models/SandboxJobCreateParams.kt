@@ -15,6 +15,7 @@ import com.tryfinch.api.core.Params
 import com.tryfinch.api.core.checkRequired
 import com.tryfinch.api.core.http.Headers
 import com.tryfinch.api.core.http.QueryParams
+import com.tryfinch.api.core.toImmutable
 import com.tryfinch.api.errors.FinchInvalidDataException
 import java.util.Collections
 import java.util.Objects
@@ -22,10 +23,19 @@ import java.util.Objects
 /** Enqueue a new sandbox job */
 class SandboxJobCreateParams
 private constructor(
+    private val entityIds: List<String>?,
     private val body: Body,
     private val additionalHeaders: Headers,
     private val additionalQueryParams: QueryParams,
 ) : Params {
+
+    /**
+     * The entity IDs to specify which entities' data to access. Provide exactly one entity ID per
+     * request; a maximum of one is accepted. Required when the connection has more than one entity
+     * — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+     * connections.
+     */
+    fun entityIds(): List<String>? = entityIds
 
     /**
      * The type of job to start. Currently the only supported type is `data_sync_all`
@@ -68,14 +78,35 @@ private constructor(
     /** A builder for [SandboxJobCreateParams]. */
     class Builder internal constructor() {
 
+        private var entityIds: MutableList<String>? = null
         private var body: Body.Builder = Body.builder()
         private var additionalHeaders: Headers.Builder = Headers.builder()
         private var additionalQueryParams: QueryParams.Builder = QueryParams.builder()
 
         internal fun from(sandboxJobCreateParams: SandboxJobCreateParams) = apply {
+            entityIds = sandboxJobCreateParams.entityIds?.toMutableList()
             body = sandboxJobCreateParams.body.toBuilder()
             additionalHeaders = sandboxJobCreateParams.additionalHeaders.toBuilder()
             additionalQueryParams = sandboxJobCreateParams.additionalQueryParams.toBuilder()
+        }
+
+        /**
+         * The entity IDs to specify which entities' data to access. Provide exactly one entity ID
+         * per request; a maximum of one is accepted. Required when the connection has more than one
+         * entity — omitting it returns a `400` `invalid_request_error`. Optional for single-entity
+         * connections.
+         */
+        fun entityIds(entityIds: List<String>?) = apply {
+            this.entityIds = entityIds?.toMutableList()
+        }
+
+        /**
+         * Adds a single [String] to [entityIds].
+         *
+         * @throws IllegalStateException if the field was previously set to a non-list.
+         */
+        fun addEntityId(entityId: String) = apply {
+            entityIds = (entityIds ?: mutableListOf()).apply { add(entityId) }
         }
 
         /**
@@ -229,6 +260,7 @@ private constructor(
          */
         fun build(): SandboxJobCreateParams =
             SandboxJobCreateParams(
+                entityIds?.toImmutable(),
                 body.build(),
                 additionalHeaders.build(),
                 additionalQueryParams.build(),
@@ -239,7 +271,13 @@ private constructor(
 
     override fun _headers(): Headers = additionalHeaders
 
-    override fun _queryParams(): QueryParams = additionalQueryParams
+    override fun _queryParams(): QueryParams =
+        QueryParams.builder()
+            .apply {
+                entityIds?.forEach { put("entity_ids[]", it) }
+                putAll(additionalQueryParams)
+            }
+            .build()
 
     class Body
     @JsonCreator(mode = JsonCreator.Mode.DISABLED)
@@ -538,13 +576,15 @@ private constructor(
         }
 
         return other is SandboxJobCreateParams &&
+            entityIds == other.entityIds &&
             body == other.body &&
             additionalHeaders == other.additionalHeaders &&
             additionalQueryParams == other.additionalQueryParams
     }
 
-    override fun hashCode(): Int = Objects.hash(body, additionalHeaders, additionalQueryParams)
+    override fun hashCode(): Int =
+        Objects.hash(entityIds, body, additionalHeaders, additionalQueryParams)
 
     override fun toString() =
-        "SandboxJobCreateParams{body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
+        "SandboxJobCreateParams{entityIds=$entityIds, body=$body, additionalHeaders=$additionalHeaders, additionalQueryParams=$additionalQueryParams}"
 }
