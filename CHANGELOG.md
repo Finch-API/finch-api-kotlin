@@ -1,5 +1,12 @@
 # Changelog
 
+## [9.10.0](https://github.com/Finch-API/finch-api-kotlin/compare/v9.9.0...v9.10.0) (2026-12-17)
+
+
+### Features
+
+* **benefits:** don't reuse an unenroll task when the stop date changes - DDR-1360 ([28c4ba2](https://github.com/Finch-API/finch-api-kotlin/commit/28c4ba21fc5a0fb9b752f49f992c3fd14524486a))
+
 ## [9.9.0](https://github.com/Finch-API/finch-api-kotlin/compare/v9.8.4...v9.9.0) (2026-12-11)
 
 
