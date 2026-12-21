@@ -41,6 +41,7 @@ private constructor(
     private val connectionType: JsonField<ConnectionType>,
     private val products: JsonField<List<String>>,
     private val providerId: JsonField<String>,
+    private val providerVersion: JsonField<String>,
     private val accountId: JsonField<String>,
     private val authenticationMethods: JsonField<List<AuthenticationMethodDetail>>,
     private val companyId: JsonField<String>,
@@ -76,6 +77,9 @@ private constructor(
         @JsonProperty("provider_id")
         @ExcludeMissing
         providerId: JsonField<String> = JsonMissing.of(),
+        @JsonProperty("provider_version")
+        @ExcludeMissing
+        providerVersion: JsonField<String> = JsonMissing.of(),
         @JsonProperty("account_id") @ExcludeMissing accountId: JsonField<String> = JsonMissing.of(),
         @JsonProperty("authentication_methods")
         @ExcludeMissing
@@ -107,6 +111,7 @@ private constructor(
         connectionType,
         products,
         providerId,
+        providerVersion,
         accountId,
         authenticationMethods,
         companyId,
@@ -184,6 +189,16 @@ private constructor(
      *   missing or null (e.g. if the server responded with an unexpected value).
      */
     fun providerId(): String = providerId.getRequired("provider_id")
+
+    /**
+     * The version of the provider associated with the `access_token`, when the provider has more
+     * than one. For `adp_workforce_now`: `next_gen` (ADP Workforce Now Cloud) or `current_gen`
+     * (classic ADP Workforce Now). `null` for every other provider.
+     *
+     * @throws FinchInvalidDataException if the JSON field has an unexpected type (e.g. if the
+     *   server responded with an unexpected value).
+     */
+    fun providerVersion(): String? = providerVersion.getNullable("provider_version")
 
     /**
      * [DEPRECATED] Use `connection_id` to associate tokens with a Finch connection instead of this
@@ -336,6 +351,15 @@ private constructor(
     @JsonProperty("provider_id") @ExcludeMissing fun _providerId(): JsonField<String> = providerId
 
     /**
+     * Returns the raw JSON value of [providerVersion].
+     *
+     * Unlike [providerVersion], this method doesn't throw if the JSON field has an unexpected type.
+     */
+    @JsonProperty("provider_version")
+    @ExcludeMissing
+    fun _providerVersion(): JsonField<String> = providerVersion
+
+    /**
      * Returns the raw JSON value of [accountId].
      *
      * Unlike [accountId], this method doesn't throw if the JSON field has an unexpected type.
@@ -449,6 +473,7 @@ private constructor(
          * .connectionType()
          * .products()
          * .providerId()
+         * .providerVersion()
          * ```
          */
         fun builder() = Builder()
@@ -465,6 +490,7 @@ private constructor(
         private var connectionType: JsonField<ConnectionType>? = null
         private var products: JsonField<MutableList<String>>? = null
         private var providerId: JsonField<String>? = null
+        private var providerVersion: JsonField<String>? = null
         private var accountId: JsonField<String> = JsonMissing.of()
         private var authenticationMethods: JsonField<MutableList<AuthenticationMethodDetail>>? =
             null
@@ -487,6 +513,7 @@ private constructor(
             connectionType = introspection.connectionType
             products = introspection.products.map { it.toMutableList() }
             providerId = introspection.providerId
+            providerVersion = introspection.providerVersion
             accountId = introspection.accountId
             authenticationMethods = introspection.authenticationMethods.map { it.toMutableList() }
             companyId = introspection.companyId
@@ -618,6 +645,25 @@ private constructor(
          * value.
          */
         fun providerId(providerId: JsonField<String>) = apply { this.providerId = providerId }
+
+        /**
+         * The version of the provider associated with the `access_token`, when the provider has
+         * more than one. For `adp_workforce_now`: `next_gen` (ADP Workforce Now Cloud) or
+         * `current_gen` (classic ADP Workforce Now). `null` for every other provider.
+         */
+        fun providerVersion(providerVersion: String?) =
+            providerVersion(JsonField.ofNullable(providerVersion))
+
+        /**
+         * Sets [Builder.providerVersion] to an arbitrary JSON value.
+         *
+         * You should usually call [Builder.providerVersion] with a well-typed [String] value
+         * instead. This method is primarily for setting the field to an undocumented or not yet
+         * supported value.
+         */
+        fun providerVersion(providerVersion: JsonField<String>) = apply {
+            this.providerVersion = providerVersion
+        }
 
         /**
          * [DEPRECATED] Use `connection_id` to associate tokens with a Finch connection instead of
@@ -829,6 +875,7 @@ private constructor(
          * .connectionType()
          * .products()
          * .providerId()
+         * .providerVersion()
          * ```
          *
          * @throws IllegalStateException if any required field is unset.
@@ -843,6 +890,7 @@ private constructor(
                 checkRequired("connectionType", connectionType),
                 checkRequired("products", products).map { it.toImmutable() },
                 checkRequired("providerId", providerId),
+                checkRequired("providerVersion", providerVersion),
                 accountId,
                 (authenticationMethods ?: JsonMissing.of()).map { it.toImmutable() },
                 companyId,
@@ -880,6 +928,7 @@ private constructor(
         connectionType().validate()
         products()
         providerId()
+        providerVersion()
         accountId()
         authenticationMethods()?.forEach { it.validate() }
         companyId()
@@ -915,6 +964,7 @@ private constructor(
             (connectionType.asKnown()?.validity() ?: 0) +
             (products.asKnown()?.size ?: 0) +
             (if (providerId.asKnown() == null) 0 else 1) +
+            (if (providerVersion.asKnown() == null) 0 else 1) +
             (if (accountId.asKnown() == null) 0 else 1) +
             (authenticationMethods.asKnown()?.sumOf { it.validity().toInt() } ?: 0) +
             (if (companyId.asKnown() == null) 0 else 1) +
@@ -3058,6 +3108,7 @@ private constructor(
             connectionType == other.connectionType &&
             products == other.products &&
             providerId == other.providerId &&
+            providerVersion == other.providerVersion &&
             accountId == other.accountId &&
             authenticationMethods == other.authenticationMethods &&
             companyId == other.companyId &&
@@ -3081,6 +3132,7 @@ private constructor(
             connectionType,
             products,
             providerId,
+            providerVersion,
             accountId,
             authenticationMethods,
             companyId,
@@ -3098,5 +3150,5 @@ private constructor(
     override fun hashCode(): Int = hashCode
 
     override fun toString() =
-        "Introspection{id=$id, clientId=$clientId, clientType=$clientType, connectionId=$connectionId, connectionStatus=$connectionStatus, connectionType=$connectionType, products=$products, providerId=$providerId, accountId=$accountId, authenticationMethods=$authenticationMethods, companyId=$companyId, customerEmail=$customerEmail, customerId=$customerId, customerName=$customerName, entities=$entities, manual=$manual, payrollProviderId=$payrollProviderId, username=$username, additionalProperties=$additionalProperties}"
+        "Introspection{id=$id, clientId=$clientId, clientType=$clientType, connectionId=$connectionId, connectionStatus=$connectionStatus, connectionType=$connectionType, products=$products, providerId=$providerId, providerVersion=$providerVersion, accountId=$accountId, authenticationMethods=$authenticationMethods, companyId=$companyId, customerEmail=$customerEmail, customerId=$customerId, customerName=$customerName, entities=$entities, manual=$manual, payrollProviderId=$payrollProviderId, username=$username, additionalProperties=$additionalProperties}"
 }
