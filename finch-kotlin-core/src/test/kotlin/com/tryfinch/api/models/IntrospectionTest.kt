@@ -28,7 +28,7 @@ internal class IntrospectionTest {
                 .connectionType(Introspection.ConnectionType.FINCH)
                 .addProduct("string")
                 .providerId("provider_id")
-                .providerVersion("provider_version")
+                .providerVersion(Introspection.ProviderVersion.NEXT_GEN)
                 .accountId("account_id")
                 .addAuthenticationMethod(
                     Introspection.AuthenticationMethodDetail.builder()
@@ -78,7 +78,8 @@ internal class IntrospectionTest {
         assertThat(introspection.connectionType()).isEqualTo(Introspection.ConnectionType.FINCH)
         assertThat(introspection.products()).containsExactly("string")
         assertThat(introspection.providerId()).isEqualTo("provider_id")
-        assertThat(introspection.providerVersion()).isEqualTo("provider_version")
+        assertThat(introspection.providerVersion())
+            .isEqualTo(Introspection.ProviderVersion.NEXT_GEN)
         assertThat(introspection.accountId()).isEqualTo("account_id")
         assertThat(introspection.authenticationMethods())
             .containsExactly(
@@ -131,7 +132,7 @@ internal class IntrospectionTest {
                 .connectionType(Introspection.ConnectionType.FINCH)
                 .addProduct("string")
                 .providerId("provider_id")
-                .providerVersion("provider_version")
+                .providerVersion(Introspection.ProviderVersion.NEXT_GEN)
                 .accountId("account_id")
                 .addAuthenticationMethod(
                     Introspection.AuthenticationMethodDetail.builder()
